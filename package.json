@@ -1,0 +1,15 @@
+{
+  "name": "aws-devops-dashboard",
+  "version": "1.0.0",
+  "description": "AWS DevOps & SRE Control Center - Real-time AWS infrastructure monitoring dashboard with EC2, Lambda, S3, RDS, CloudWatch, IAM, and VPC visibility.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "author": "Talari Pradeep",
+  "license": "MIT"
+}

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWS DevOps & SRE Control Center | Talari Pradeep</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="dashboard-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="logo-icon">📊</span>
+        <div class="logo-text">
+          <h2>SRE Control Center</h2>
+          <p>Talari Pradeep Portfolio</p>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#overview" class="nav-item active" data-tab="overview"><span>🌐</span> Overview</a>
+        <a href="#metrics" class="nav-item" data-tab="metrics"><span>📈</span> Telemetry &amp; Charts</a>
+        <a href="#pipelines" class="nav-item" data-tab="pipelines"><span>🚀</span> CI/CD Pipelines</a>
+        <a href="#alerts" class="nav-item" data-tab="alerts"><span>🛡️</span> SRE Alert Feed <span class="badge badge-warning" id="alert-count">2</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="https://talaripradeep.info" class="back-portfolio">← Back to Portfolio</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <div class="header-left">
+          <h1 id="page-title">Infrastructure Overview</h1>
+          <p class="text-muted">Multi-region telemetry, deployment synchronization, and health logs.</p>
+        </div>
+        <div class="header-right">
+          <div class="status-indicator">
+            <span class="status-dot online"></span>
+            <span>SYSTEM STATUS: OPERATIONAL</span>
+          </div>
+          <button class="btn btn-primary" id="refresh-telemetry-btn">⚡ Refresh Telemetry</button>
+        </div>
+      </header>
+
+      <!-- TAB: Overview -->
+      <section class="tab-content active" id="tab-overview">
+        <!-- Quick Stats Row -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">💻</div>
+            <div class="stat-info">
+              <h3>EC2 Instances</h3>
+              <p class="stat-value" id="stat-ec2-count">4 Running</p>
+              <span class="stat-subtext">Avg CPU Load: <strong id="stat-ec2-cpu">22%</strong></span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🗄️</div>
+            <div class="stat-info">
+              <h3>RDS Clusters</h3>
+              <p class="stat-value" id="stat-db-status">Active</p>
+              <span class="stat-subtext">Active Conns: <strong id="stat-db-conns">87</strong></span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">☁️</div>
+            <div class="stat-info">
+              <h3>S3 Storage</h3>
+              <p class="stat-value" id="stat-s3-size">1,335.6 GB</p>
+              <span class="stat-subtext">Across <strong id="stat-s3-count">3 buckets</strong></span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-info">
+              <h3>Global SLA</h3>
+              <p class="stat-value text-success">99.998%</p>
+              <span class="stat-subtext">Target: 99.99%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Live Infrastructure Topology -->
+          <div class="dashboard-card col-2">
+            <div class="card-header">
+              <h2>Active Compute Node Groups</h2>
+              <span class="badge badge-success">Live Updates</span>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Instance ID</th>
+                    <th>Instance Name</th>
+                    <th>Instance Type</th>
+                    <th>Region</th>
+                    <th>Status</th>
+                    <th>CPU Load</th>
+                  </tr>
+                </thead>
+                <tbody id="ec2-instances-tbody">
+                  <!-- Injected via JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Quick Alert Feed -->
+          <div class="dashboard-card">
+            <div class="card-header">
+              <h2>Recent SRE Log Messages</h2>
+            </div>
+            <div class="alerts-list" id="quick-alerts-list">
+              <!-- Injected via JavaScript -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Metrics & Charts -->
+      <section class="tab-content" id="tab-metrics">
+        <div class="dashboard-grid">
+          <div class="dashboard-card col-2">
+            <div class="card-header">
+              <h2>EC2 CPU Utilization History</h2>
+              <button class="btn btn-secondary btn-sm" id="simulate-load-btn">🔥 Simulate CPU Load Spike</button>
+            </div>
+            <div class="chart-container">
+              <canvas id="cpuChart"></canvas>
+            </div>
+          </div>
+          <div class="dashboard-card">
+            <div class="card-header">
+              <h2>RDS Connection Pool</h2>
+            </div>
+            <div class="chart-container">
+              <canvas id="dbChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: CI/CD Pipelines -->
+      <section class="tab-content" id="tab-pipelines">
+        <div class="dashboard-card col-full">
+          <div class="card-header">
+            <h2>Jenkins CI/CD Automation Factory</h2>
+            <button class="btn btn-primary" id="trigger-pipeline-btn">🚀 Trigger Deployment Pipeline</button>
+          </div>
+          
+          <!-- Pipeline Visual representation -->
+          <div class="pipeline-visual">
+            <div class="pipeline-node" id="node-checkout">
+              <div class="node-icon">📥</div>
+              <span class="node-name">Checkout</span>
+              <span class="node-status">Idle</span>
+            </div>
+            <div class="pipeline-connector"></div>
+            <div class="pipeline-node" id="node-sonar">
+              <div class="node-icon">🔍</div>
+              <span class="node-name">SonarQube</span>
+              <span class="node-status">Idle</span>
+            </div>
+            <div class="pipeline-connector"></div>
+            <div class="pipeline-node" id="node-docker">
+              <div class="node-icon">🐳</div>
+              <span class="node-name">Docker Build</span>
+              <span class="node-status">Idle</span>
+            </div>
+            <div class="pipeline-connector"></div>
+            <div class="pipeline-node" id="node-deploy">
+              <div class="node-icon">⛵</div>
+              <span class="node-name">Helm EKS Deploy</span>
+              <span class="node-status">Idle</span>
+            </div>
+          </div>
+
+          <!-- Console log output -->
+          <div class="console-box">
+            <div class="console-header">
+              <span>Console Log Output</span>
+              <span class="pipeline-runtime" id="pipeline-timer">Duration: 0.0s</span>
+            </div>
+            <pre class="console-logs" id="console-logs-output">[Pipeline] Idle. Click "Trigger Deployment Pipeline" above to run standard microservice release loop...</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Alert Feed -->
+      <section class="tab-content" id="tab-alerts">
+        <div class="dashboard-card col-full">
+          <div class="card-header">
+            <h2>Active SRE Alert Rule Thresholds</h2>
+          </div>
+          <div class="alerts-full-list" id="full-alerts-list">
+            <!-- Injected dynamically -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
